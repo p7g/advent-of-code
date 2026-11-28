@@ -312,8 +312,20 @@ def _get_challenge_date() -> date:
     except ValueError:
         pass
 
-    year = int(os.environ.get("AOC_YEAR", today.year))
+    year = int(os.environ.get("AOC_YEAR") or _get_branch_year() or today.year)
     return date(year=year, month=12, day=day)
+
+
+def _get_branch_year() -> str | None:
+    import subprocess
+
+    branch = subprocess.check_output(
+        ["git", "branch", "--show-current"],
+        text=True,
+    ).strip()
+    if branch.isdecimal():
+        return branch
+    return None
 
 
 def _fetch_input_cached(date: date) -> str:
