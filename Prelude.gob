@@ -1,4 +1,4 @@
-export (aoc, module Turkey (..))
+export (getInput, module Turkey (..))
 
 import Net
 import Net.HTTP (..)
@@ -15,13 +15,7 @@ import Time.Zone
 import Turkey
 import Turkey (..)
 
-fun run(solution, input) = print(debug(solution(input)))
-
-fun aoc(part1, part2) {
-	let input = fetchInputCached(getChallengeDate())!
-	run(part1, input)
-	run(part2, input)
-}
+fun getInput() = fetchInputCached(getChallengeDate())!
 
 fun getChallengeDate() {
 	let year = if let Some(override) = System.Env.get("AOC_YEAR") {
