@@ -1,0 +1,24 @@
+fun traverse(xs, f) {
+	let v = [] : Vec _
+	for x in xs {
+		v.push(f(x)?)
+	}
+	pure(v.toArray())
+}
+
+fun fst((a, b)) = a
+
+fun sortedOccurrences(input : String, k, limit) {
+	let m = Map.new()
+	for id in traverse(input.lines(), Int.parse)! {
+		m.update(id, 0, _ + 1)
+	}
+	m.entries().sortByKey(k) <&> fst
+		|> Iter.take(_, 3)
+		|> Iter.collect
+}
+
+fun part1(input : String) = Iter.product(sortedOccurrences(input, -_.1, 3))
+fun part2(input : String) = Iter.product(sortedOccurrences(input, _.1, 3))
+
+fun main() = aoc(part1, part2)
