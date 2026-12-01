@@ -1,17 +1,9 @@
-fun traverse(xs, f) {
-	let v = [] : Vec _
-	for x in xs {
-		v.push(f(x)?)
-	}
-	pure(v.toArray())
-}
-
-fun sortedOccurrences(input : String, k, limit) {
+fun sortedOccurrences(input : String, k, limit) -> Array Int {
 	let m = Map.new()
 	for id in traverse(input.lines(), Int.parse)! {
 		m.update(id, 0, _ + 1)
 	}
-	m.entries().sortByKey(k) <&> _.0 |> Iter.take(_, 3) |> Iter.collect
+	m.entries().sortByKey(k) <&> (\_.0) |> Iter.take(_, limit) |> Iter.collect
 }
 
 fun part1(input) = Iter.product(sortedOccurrences(input, -_.1, 3))
