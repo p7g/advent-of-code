@@ -6,16 +6,12 @@ fun traverse(xs, f) {
 	pure(v.toArray())
 }
 
-fun fst((a, b)) = a
-
 fun sortedOccurrences(input : String, k, limit) {
 	let m = Map.new()
 	for id in traverse(input.lines(), Int.parse)! {
 		m.update(id, 0, _ + 1)
 	}
-	m.entries().sortByKey(k) <&> fst
-		|> Iter.take(_, 3)
-		|> Iter.collect
+	m.entries().sortByKey(k) <&> _.0 |> Iter.take(_, 3) |> Iter.collect
 }
 
 fun part1(input) = Iter.product(sortedOccurrences(input, -_.1, 3))
