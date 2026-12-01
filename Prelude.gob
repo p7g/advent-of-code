@@ -1,6 +1,5 @@
 export (aoc, module Turkey (..))
 
-import Data.Error (describe, promote)
 import Net
 import Net.HTTP (..)
 import Net.HTTP.Client as Client
@@ -19,72 +18,65 @@ import Turkey (..)
 fun run(solution, input) = print(debug(solution(input)))
 
 fun aoc(part1, part2) {
-	let input = match fetchInputCached(getChallengeDate()) {
-		Right(input) -> input
-		Left(e) -> {
-			print(describe(e))
-			System.Env.exit(1)
-		}
-	}
+	let input = fetchInputCached(getChallengeDate())!
 	run(part1, input)
 	run(part2, input)
 }
 
 fun getChallengeDate() {
-	let yr = if let Some(override) = System.Env.get("AOC_YEAR") {
-		Int.parse(override) |> Option.expect(_, "valid year")
+	let year = if let Some(override) = System.Env.get("AOC_YEAR") {
+		Int.parse(override)!
 	} else {
-		let z = Time.Zone.system() |> Either.expect(_, "system time zone")
-		year(Date.today(z))
+		let z = Time.Zone.system()!
+		Date.today(z).year()
 	}
-	let progName = System.Env.programName() |> Option.expect(_, "program name")
-	let progDay = progName |> String.stripPrefix(_, "./") |> Option.unwrapOr(_, progName)
-	let day = Int.parse(progDay) |> Option.expect(_, "challenge day")
-	Option.expect(Date.new(yr, Dec, day), "valid date")
+	let progName = System.Env.programName()!
+	let progDay = progName |> \String.stripPrefix(_, "./").unwrapOr(progName)
+	let day = Int.parse(progDay)!
+	Date.new(year, Dec, day)!
 }
 
 fun fetchInputCached(date) {
-	let path = promote(inputCachePath(date))?
-	match File.readText(path) {
-		Left(Right(IO.IOError { kind = IO.NotFound, .. })) -> {
-			let inputData = fetchInput(date)?
-			cacheInput(path, inputData)
-			Right(inputData)
-		}
-		maybeText -> promote(maybeText)
+	let path = inputCachePath(date)?
+	let r = File.readText(path)
+	if let Left(e) = r, let Some(IO.IOError { kind = IO.NotFound, .. }) = e.find() {
+		let inputData = fetchInput(date)?
+		cacheInput(path, inputData)
+		Right(inputData)
+	} else {
+		r
 	}
 }
 
 fun inputCachePath(date) {
 	-- cwd instead of relative to this file
 	File.createDirAll(".aoc-cache")?
-	File.useDir(File.openDir(".aoc-cache"), fun(cacheDir) {
-		Right(
-			File.dirPath(cacheDir) + "/" + show(year(date)) + "-" + show(day(date)) + ".txt",
-		)
-	})
+	File.useDir(
+		File.openDir(".aoc-cache"),
+		\Right("${_.dirPath()}/${year(date)}-${day(date)}.txt"),
+	)
 }
 
 fun fetchInput(date) {
 	let policy = Client.policy(Net.allowlist([Net.HostName("adventofcode.com")]))
-	let c = promote(Client.client(policy))?
-	let url = "https://adventofcode.com/" + show(year(date)) + "/day/" + show(day(date)) + "/input"
-	let cookie = Cookie.pair("session", promote(readSession())?) |> Option.expect(_, "valid cookie")
+	let c = Client.client(policy)?
+	let url = "https://adventofcode.com/${year(date)}/day/${day(date)}/input"
+	let cookie = Cookie.pair("session", readSession()?)!
 	let req = request(GET, url) |> withHeaders(_, field(Cookie, [cookie]))
-	let input = Client.send(c, req, seconds(10), fun(resp) {
+	let input = c.send(req, seconds(10), fun(resp) {
 		Client.expectStatus(resp, OK)?
-		receive(resp.body, 10_000_000) <&> String.fromBytesLossy
+		resp.body.receive(10_000_000) <&> String.fromBytesLossy
 	})?
-	Client.close(c)
+	c.close()
 	Right(input)
 }
 
 fun cacheInput(path, input) {
 	if let Left(e) = File.writeAll(path, IO.bytesOf(input)) {
-		let _ = IO.writeFrom(File.stderr(), IO.bytesOf("Failed to write cache: " + message(e)))
+		IO.writeFrom(File.stderr(), IO.bytesOf("Failed to write cache: ${message(e)}"))!
 	}
 }
 
 fun readSession() {
-	File.readAll(".aoc-session")? |> String.fromBytesLossy |> String.trim |> Right
+	File.readAll(".aoc-session")? |> \String.fromBytesLossy(_).trim() |> Right
 }
