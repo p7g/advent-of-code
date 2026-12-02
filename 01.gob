@@ -1,5 +1,3 @@
-let input = getInput()
-
 let counts = Map.new()
 for line in input.lines() {
 	counts.update(Int.parse(line)!, 0, _ + 1)

@@ -1,4 +1,4 @@
-export (getInput, module Turkey (..))
+export (input, module Turkey (..))
 
 import Net
 import Net.HTTP (..)
@@ -15,7 +15,7 @@ import Time.Zone
 import Turkey
 import Turkey (..)
 
-fun getInput() = fetchInputCached(getChallengeDate())!
+let input = fetchInputCached(getChallengeDate())!
 
 fun getChallengeDate() {
 	let year = if let Some(override) = System.Env.get("AOC_YEAR") {
