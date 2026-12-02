@@ -1,48 +1,20 @@
-let waypoints = "roygbv".codePoints() |> Iter.collect
-let seq = waypoints + waypoints
-let distances = do {
-	let a = waypoints?
-	let b = waypoints?
-	let i = seq.indexOf(a)!
-	for var j = i + 1; j < seq.len(); j = j + 1 {
-		if seq[j] == b {
-			return [((a, b), j - i)]
-		}
-	}
-	[]
-}
+let waypoints = "roygbv".toCodePoints()
 
-let distance = Map.new()
-for (k, v) in distances {
-	distance.put(k, v)
-}
+fun distance((a, b)) = (waypoints.indexOf(b)! - waypoints.indexOf(a)! - 1) % waypoints.len() + 1
 
 fun calc(program) =
-	("r" + program).trim().codePoints() |> Iter.pairwise |> Iter.map(_, distance[_]) |> Iter.sum
+	("r" + program).codePoints() |> Iter.pairwise |> Iter.map(_, distance) |> Iter.sum
 
 print(calc(input))
 
-let cs = Iter.collect(input.trim().codePoints()).sort()
-let g = Map.new()
-for c in cs {
-	g.update(c, 0, _ + 1)
+let counts = Map.new()
+for c in input.codePoints() {
+	counts.update(c, 0, _ + 1)
 }
 
-var m = None
-for p in Iter.permutations(g.keys(), g.len()) {
-	let b = []
-	for c in p {
-		for _ in 0.range(g[c]) {
-			b.push(c)
-		}
-	}
-	let d = calc(String.fromCodePoints(b))
-	if let Some(d2) = m {
-		if d > d2 {
-			m = Some(d)
-		}
-	} else {
-		m = Some(d)
-	}
-}
-print(m!)
+fun program(order) = Iter.map(order, \_.toString().repeat(counts[_])) |> String.join(_, "")
+
+let best = Iter.permutations(counts.keys(), counts.len())
+	|> Iter.map(_, \calc(program(_)))
+	|> Iter.maximum
+print(best!)

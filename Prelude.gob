@@ -15,7 +15,7 @@ import Time.Zone
 import Turkey
 import Turkey (..)
 
-let input = fetchInputCached(getChallengeDate())!
+let input = fetchInputCached(getChallengeDate())!.trim()
 
 fun getChallengeDate() {
 	let year = if let Some(override) = System.Env.get("AOC_YEAR") {
