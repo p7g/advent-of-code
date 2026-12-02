@@ -1,0 +1,48 @@
+let waypoints = "roygbv".codePoints() |> Iter.collect
+let seq = waypoints + waypoints
+let distances = do {
+	let a = waypoints?
+	let b = waypoints?
+	let i = seq.indexOf(a)!
+	for var j = i + 1; j < seq.len(); j = j + 1 {
+		if seq[j] == b {
+			return [((a, b), j - i)]
+		}
+	}
+	[]
+}
+
+let distance = Map.new()
+for (k, v) in distances {
+	distance.put(k, v)
+}
+
+fun calc(program) =
+	("r" + program).trim().codePoints() |> Iter.pairwise |> Iter.map(_, distance[_]) |> Iter.sum
+
+print(calc(input))
+
+let cs = Iter.collect(input.trim().codePoints()).sort()
+let g = Map.new()
+for c in cs {
+	g.update(c, 0, _ + 1)
+}
+
+var m = None
+for p in Iter.permutations(g.keys(), g.len()) {
+	let b = []
+	for c in p {
+		for _ in 0.range(g[c]) {
+			b.push(c)
+		}
+	}
+	let d = calc(String.fromCodePoints(b))
+	if let Some(d2) = m {
+		if d > d2 {
+			m = Some(d)
+		}
+	} else {
+		m = Some(d)
+	}
+}
+print(m!)
