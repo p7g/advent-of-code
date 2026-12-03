@@ -1,0 +1,37 @@
+let g = input.lines().map(_.toCodePoints().map(_ == '#'))
+
+let w = g[0].len()
+let h = g.len()
+var n = 0
+
+for x in 0.range(w) {
+	for y in 0.range(h) {
+		if !g[y][x] {
+			continue
+		}
+		for x2 in (x + 1).range(w) {
+			let s = x2 - x
+			let y2 = y + s
+			if y2 < h && g[y][x2] && g[y2][x] && g[y2][x2] {
+				n = n + 1
+			}
+		}
+	}
+}
+print(n)
+
+n = 0
+for x in 0.range(w) {
+	for y in 0.range(h) {
+		for x2 in (x + 1).range(w) {
+			let s = x2 - x
+			let y2 = y + s
+			for rot in 0.range(s) {
+				if y2 < h && g[y][x + rot] && g[y + rot][x2] && g[y2][x2 - rot] && g[y2 - rot][x] {
+					n = n + 1
+				}
+			}
+		}
+	}
+}
+print(n)
